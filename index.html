@@ -1,0 +1,1354 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+  <title>Feedback & Penilaian - Yayasan Huda Wan Nurul Qur'ani</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Plus Jakarta Sans untuk keterbacaan optimal di HP -->
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <!-- Font Awesome -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'system-ui', '-apple-system', 'sans-serif']
+          },
+          colors: {
+            brand: {
+              primary: '#0f766e',      // Teal 700 - Sejuk, modern, kontras tinggi
+              primaryDark: '#115e59',  // Teal 800
+              primaryLight: '#ccfbf1', // Teal 100
+              primarySoft: '#f0fdfa',  // Teal 50
+              accent: '#d97706',       // Amber 600 - Emas hangat, mudah dibaca
+              accentLight: '#fef3c7',  // Amber 100
+              accentGold: '#f59e0b',   // Amber 500
+              surface: '#f8fafc',      // Slate 50
+            }
+          },
+          boxShadow: {
+            'soft': '0 4px 20px -2px rgba(15, 118, 110, 0.08)',
+            'brand': '0 6px 18px -2px rgba(15, 118, 110, 0.35)',
+            'accent': '0 4px 14px 0 rgba(245, 158, 11, 0.35)',
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    /* Pengaturan dasar agar tidak overflow horizontal di semua tipe HP */
+    html, body {
+      overflow-x: hidden;
+      background: linear-gradient(160deg, #f0fdfa 0%, #f8fafc 45%, #fffbeb 100%);
+      min-height: 100vh;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* Mencegah auto-zoom di iOS Safari saat klik input/textarea */
+    input, textarea, select {
+      font-size: 16px !important;
+    }
+    @media (min-width: 640px) {
+      input, textarea, select {
+        font-size: 0.95rem !important;
+      }
+    }
+
+    /* WATERMARK LOGO 7% agar tidak mengganggu teks */
+    .watermark {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 75%;
+      max-width: 520px;
+      height: 100vh;
+      opacity: 0.07;
+      pointer-events: none;
+      z-index: 0;
+      background-image: url('https://iili.io/fFA80TF.md.png');
+      background-repeat: no-repeat;
+      background-position: center;
+      background-size: contain;
+    }
+
+    /* Rating Bintang Responsif */
+    .star-rating {
+      display: inline-flex;
+      flex-direction: row-reverse;
+      justify-content: flex-end;
+      gap: 0.35rem;
+    }
+    .star-rating .fa-star {
+      color: #cbd5e1;
+      cursor: pointer;
+      transition: transform 0.15s ease, color 0.15s ease;
+      padding: 4px;
+    }
+    .star-rating .fa-star:active {
+      transform: scale(1.2);
+    }
+    .star-rating .fa-star.active,
+    .star-rating .fa-star:hover,
+    .star-rating .fa-star:hover ~ .fa-star {
+      color: #f59e0b !important;
+    }
+
+    /* Radio Skala Responsif */
+    .scale-radio:checked + div {
+      background-color: #0f766e;
+      color: #ffffff;
+      border-color: #0f766e;
+      box-shadow: 0 4px 10px -1px rgba(15, 118, 110, 0.35);
+      transform: translateY(-1px);
+    }
+
+    /* Field Input */
+    .input-field {
+      transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+    }
+    .input-field:focus {
+      box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.18);
+      border-color: #0f766e;
+    }
+
+    #main-content, #dashboard-content {
+      position: relative;
+      z-index: 10;
+    }
+
+    /* Loader */
+    .loader {
+      border: 4px solid #ccfbf1;
+      border-top: 4px solid #0f766e;
+      border-radius: 50%;
+      width: 34px;
+      height: 34px;
+      animation: spin 0.9s linear infinite;
+    }
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+
+    /* Error States */
+    .error-border {
+      border-color: #ef4444 !important;
+      background-color: #fef2f2 !important;
+    }
+    .error-ring {
+      box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.25) !important;
+    }
+
+    /* Sembunyikan scrollbar di tab horizontal mobile */
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    /* Custom Scrollbar untuk catatan dashboard */
+    .custom-scroll::-webkit-scrollbar { width: 6px; }
+    .custom-scroll::-webkit-scrollbar-track { background: #f1f5f9; border-radius: 4px; }
+    .custom-scroll::-webkit-scrollbar-thumb { background: #94a3b8; border-radius: 4px; }
+
+    /* Print / Download PDF */
+    @media print {
+      body { background: white !important; padding: 0 !important; }
+      .watermark, header.bg-gradient-to-br, .print-hidden, #btn-admin, #btn-back-form,
+      #welcomeModal, #loginModal, #successModal, #errorToast, #successToast {
+        display: none !important;
+      }
+      #app-container { max-width: 100% !important; margin: 0 !important; padding: 0 !important; }
+      #main-content { display: none !important; }
+      #dashboard-content { display: block !important; border: none !important; box-shadow: none !important; margin: 0 !important; padding: 0 !important; }
+      .tab-content { display: grid !important; page-break-inside: avoid; margin-bottom: 2rem; gap: 1rem !important; }
+      .print-title {
+        display: block !important;
+        grid-column: 1 / -1;
+        font-size: 1.25rem;
+        font-weight: 700;
+        border-bottom: 2px solid #0f172a;
+        padding-bottom: 0.4rem;
+        margin-top: 1rem;
+        color: #0f172a;
+        text-transform: uppercase;
+      }
+    }
+  </style>
+</head>
+<body class="py-4 px-2.5 sm:py-6 sm:px-6 lg:px-8 text-slate-800 antialiased">
+
+  <div class="watermark"></div>
+
+  <!-- TOAST NOTIFIKASI SUKSES -->
+  <div id="successToast" class="fixed top-4 left-1/2 -translate-x-1/2 z-[80] w-[92%] max-w-md bg-teal-700 text-white px-4 py-3 rounded-xl shadow-xl font-semibold text-sm flex items-center gap-3 transition-all duration-300 opacity-0 pointer-events-none -translate-y-4">
+    <i class="fa-solid fa-circle-check text-lg text-amber-300 flex-shrink-0"></i>
+    <span id="successToastText">Laporan WA berhasil disalin!</span>
+  </div>
+
+  <!-- TOAST NOTIFIKASI ERROR -->
+  <div id="errorToast" class="fixed top-4 left-1/2 -translate-x-1/2 z-[80] w-[92%] max-w-md bg-red-600 text-white px-4 py-3 rounded-xl shadow-xl font-semibold text-sm flex items-center gap-3 transition-all duration-300 opacity-0 pointer-events-none -translate-y-4">
+    <i class="fa-solid fa-circle-exclamation text-lg flex-shrink-0"></i>
+    <span id="errorToastText">Mohon lengkapi semua kolom yang wajib diisi!</span>
+  </div>
+
+  <!-- MODAL WELCOME / PEMBERITAHUAN -->
+  <div id="welcomeModal" class="fixed inset-0 z-[60] flex items-center justify-center bg-slate-900/70 backdrop-blur-sm p-3 sm:p-4 transition-opacity">
+    <div class="bg-white rounded-2xl p-5 sm:p-8 max-w-lg w-full max-h-[90vh] overflow-y-auto shadow-2xl text-center border-t-4 border-brand-primary">
+      <div class="w-16 h-16 sm:w-20 sm:h-20 bg-brand-primarySoft rounded-full flex items-center justify-center mx-auto mb-4 border-4 border-brand-primaryLight">
+        <i class="fa-solid fa-bullhorn text-2xl sm:text-3xl text-brand-primary"></i>
+      </div>
+      <h3 class="text-xl sm:text-2xl font-extrabold text-slate-800 mb-3">Pemberitahuan Penting</h3>
+      <div class="text-slate-600 space-y-3 mb-6 text-sm sm:text-base leading-relaxed text-left bg-slate-50 p-4 rounded-xl border border-slate-200/80">
+        <p class="font-medium text-slate-700">Abi/Umi Wali Santri yang kami hormati, sebelum mengisi form mohon perhatikan hal berikut:</p>
+        <ul class="list-disc pl-5 space-y-2">
+          <li>Mohon isi setiap pertanyaan dan catatan dengan <strong class="text-slate-800">jujur dan sesuai pengalaman</strong> Abi/Umi.</li>
+          <li>Semua tanggapan bersifat <strong class="text-slate-800">Anonim (Tanpa Identitas)</strong>. Sistem tidak meminta dan tidak merekam nama Abi/Umi, sehingga privasi sepenuhnya terjaga.</li>
+          <li>Semua kolom catatan tertulis — termasuk <strong class="text-slate-800">kritik & catatan untuk guru</strong> — <strong class="text-red-600">wajib diisi</strong>.</li>
+        </ul>
+      </div>
+      <button type="button" onclick="document.getElementById('welcomeModal').classList.add('hidden')" class="w-full py-3.5 bg-brand-primary hover:bg-brand-primaryDark active:scale-[0.99] text-white font-bold rounded-xl transition-all shadow-brand text-base sm:text-lg">
+        Mengerti & Mulai Mengisi
+      </button>
+    </div>
+  </div>
+
+  <div id="app-container" class="max-w-4xl mx-auto">
+
+    <!-- BARIS TOMBOL ADMIN -->
+    <div class="flex justify-end mb-3 sm:mb-4 relative z-20">
+      <button type="button" onclick="openLoginModal()" id="btn-admin" class="bg-slate-800 hover:bg-slate-900 active:scale-95 text-white px-3.5 py-2 rounded-xl shadow-md text-xs sm:text-sm font-semibold flex items-center gap-2 transition-all">
+        <i class="fa-solid fa-chart-pie text-amber-400"></i> Admin Laporan
+      </button>
+      <button type="button" onclick="closeDashboard()" id="btn-back-form" class="hidden bg-brand-primary hover:bg-brand-primaryDark active:scale-95 text-white px-3.5 py-2 rounded-xl shadow-md text-xs sm:text-sm font-semibold flex items-center gap-2 transition-all">
+        <i class="fa-solid fa-arrow-left"></i> Kembali ke Form
+      </button>
+    </div>
+
+    <!-- AREA FORM UTAMA -->
+    <main id="main-content" class="bg-white/95 backdrop-blur-md shadow-xl rounded-2xl sm:rounded-3xl overflow-hidden border border-teal-100">
+
+      <!-- HEADER -->
+      <header class="bg-gradient-to-br from-teal-700 via-teal-800 to-emerald-900 p-5 sm:p-8 flex flex-col sm:flex-row items-center gap-4 sm:gap-6 relative overflow-hidden">
+        <!-- Ornamen halus -->
+        <div class="absolute -right-10 -top-10 w-40 h-40 bg-amber-400/10 rounded-full blur-2xl pointer-events-none"></div>
+        <div class="flex-shrink-0 bg-white p-2 rounded-2xl shadow-lg ring-4 ring-amber-400/30">
+          <img src="https://iili.io/fFA80TF.md.png" alt="Logo Yayasan" class="w-16 h-16 sm:w-20 sm:h-20 object-contain rounded-xl">
+        </div>
+        <div class="text-center sm:text-left text-white flex-1 relative z-10">
+          <span class="inline-block px-3 py-0.5 mb-2 text-[11px] sm:text-xs font-bold uppercase tracking-wider bg-amber-400/20 text-amber-200 rounded-full border border-amber-300/30">
+            Survei Kepuasan & Evaluasi
+          </span>
+          <h1 class="text-xl sm:text-3xl font-extrabold tracking-tight text-white leading-snug">Form Feedback & Penilaian</h1>
+          <h2 class="text-sm sm:text-lg font-semibold text-teal-100 mt-0.5">Yayasan Huda Wan Nurul Qur'ani Seruway</h2>
+          <p class="text-xs sm:text-sm mt-1 text-teal-200/90">Evaluasi Kinerja Guru & Pelayanan Sekolah</p>
+        </div>
+      </header>
+
+      <!-- LOADER DATA GURU -->
+      <div id="data-loader" class="flex flex-col items-center justify-center py-14 px-6 bg-brand-primarySoft/40">
+        <div class="loader mb-3"></div>
+        <p class="text-brand-primaryDark font-semibold text-sm sm:text-base animate-pulse">Menyiapkan Formulir...</p>
+      </div>
+
+      <!-- FORMULIR -->
+      <form id="feedbackForm" class="p-4 sm:p-8 space-y-8 sm:space-y-10 hidden" novalidate>
+
+        <!-- Catatan Privasi -->
+        <div class="bg-amber-50 border border-amber-200/80 border-l-4 border-l-amber-500 p-3.5 sm:p-4 rounded-xl shadow-sm">
+          <div class="flex items-start gap-3">
+            <i class="fa-solid fa-shield-halved text-amber-600 text-lg mt-0.5 flex-shrink-0"></i>
+            <p class="text-xs sm:text-sm text-amber-950 font-medium leading-relaxed">
+              <strong>Catatan Privasi:</strong> Mohon berikan penilaian dan masukan yang jujur sesuai dengan yang Abi/Umi rasakan. Feedback ini bersifat <strong>rahasia dan anonim</strong> (sistem tidak merekam nama Abi/Umi). Semua bagian bertanda (<span class="text-red-600 font-bold">*</span>) wajib diisi.
+            </p>
+          </div>
+        </div>
+
+        <!-- SECTION: DATA WALI KELAS -->
+        <section class="bg-brand-primarySoft/70 p-4 sm:p-6 rounded-2xl border border-teal-200/70 shadow-soft" id="section-identitas">
+          <h3 class="text-lg sm:text-xl font-bold text-brand-primaryDark mb-4 flex items-center gap-2.5">
+            <span class="w-8 h-8 rounded-lg bg-brand-primary text-white flex items-center justify-center text-sm shadow-sm">
+              <i class="fa-solid fa-chalkboard-user"></i>
+            </span>
+            Data Wali Kelas Ananda
+          </h3>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-5 sm:gap-6">
+            <!-- Dropdown Pencarian Tahfizh -->
+            <div class="space-y-3.5 bg-white/80 p-3.5 sm:p-4 rounded-xl border border-teal-100">
+              <div class="relative" id="container-tahfizh">
+                <label for="inputWaliTahfizh" class="block text-xs sm:text-sm font-bold text-slate-700 mb-1.5">
+                  Nama Wali Kelas Tahfizh / Tahsin <span class="text-red-500">*</span>
+                </label>
+                <div class="relative">
+                  <input type="text" id="inputWaliTahfizh" class="input-field req-input w-full pl-3.5 pr-9 py-2.5 sm:py-3 border border-slate-300 rounded-xl focus:outline-none bg-white text-slate-800" placeholder="Ketik / Pilih Nama Wali..." autocomplete="off">
+                  <i class="fa-solid fa-chevron-down absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs pointer-events-none"></i>
+                </div>
+                <ul id="listWaliTahfizh" class="absolute left-0 right-0 z-30 mt-1 bg-white border border-slate-200 rounded-xl shadow-xl max-h-56 overflow-y-auto hidden divide-y divide-slate-100"></ul>
+                <input type="hidden" id="waliTahfizh" name="waliTahfizh" class="req-hidden">
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-500 mb-1">Rombel Tahfizh (Otomatis)</label>
+                <input type="text" id="rombelTahfizh" name="rombelTahfizh" readonly placeholder="-" class="w-full px-3.5 py-2 bg-slate-100 border border-slate-200 rounded-xl text-slate-600 font-semibold cursor-not-allowed">
+              </div>
+            </div>
+
+            <!-- Dropdown Pencarian SD -->
+            <div class="space-y-3.5 bg-white/80 p-3.5 sm:p-4 rounded-xl border border-teal-100">
+              <div class="relative" id="container-sd">
+                <label for="inputWaliSD" class="block text-xs sm:text-sm font-bold text-slate-700 mb-1.5">
+                  Nama Wali Kelas SD <span class="text-red-500">*</span>
+                </label>
+                <div class="relative">
+                  <input type="text" id="inputWaliSD" class="input-field req-input w-full pl-3.5 pr-9 py-2.5 sm:py-3 border border-slate-300 rounded-xl focus:outline-none bg-white text-slate-800" placeholder="Ketik / Pilih Nama Wali..." autocomplete="off">
+                  <i class="fa-solid fa-chevron-down absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs pointer-events-none"></i>
+                </div>
+                <ul id="listWaliSD" class="absolute left-0 right-0 z-30 mt-1 bg-white border border-slate-200 rounded-xl shadow-xl max-h-56 overflow-y-auto hidden divide-y divide-slate-100"></ul>
+                <input type="hidden" id="waliSD" name="waliSD" class="req-hidden">
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-500 mb-1">Rombel SD (Otomatis)</label>
+                <input type="text" id="rombelSD" name="rombelSD" readonly placeholder="-" class="w-full px-3.5 py-2 bg-slate-100 border border-slate-200 rounded-xl text-slate-600 font-semibold cursor-not-allowed">
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- SECTION A: PENILAIAN KINERJA GURU -->
+        <section class="space-y-4 sm:space-y-5" id="section-guru">
+          <div class="border-b-2 border-amber-400/70 pb-2.5">
+            <h3 class="text-lg sm:text-xl font-extrabold text-brand-primaryDark">A. Penilaian Kinerja Guru</h3>
+            <p class="text-xs sm:text-sm text-slate-600 mt-1">Berikan penilaian bintang serta kritik/catatan untuk guru yang membimbing ananda bulan ini.</p>
+          </div>
+
+          <div class="bg-sky-50 text-sky-900 text-xs sm:text-sm p-3.5 rounded-xl flex items-start gap-2.5 border border-sky-200/80">
+            <i class="fa-solid fa-star text-amber-500 mt-0.5 flex-shrink-0"></i>
+            <p class="leading-relaxed">
+              <strong>Panduan Bintang:</strong>
+              1 = Sangat Kurang • 2 = Kurang • 3 = Cukup • 4 = Baik • 5 = Sangat Baik
+            </p>
+          </div>
+
+          <div id="guruContainer" class="space-y-4 sm:space-y-5">
+            <div class="text-center py-7 px-4 text-slate-500 text-sm italic bg-slate-50 rounded-2xl border border-dashed border-slate-300">
+              <i class="fa-solid fa-arrow-up text-brand-primary mb-2 block text-lg"></i>
+              Silakan pilih Wali Kelas Tahfizh dan Wali Kelas SD di atas terlebih dahulu.
+            </div>
+          </div>
+        </section>
+
+        <!-- SECTION B: PENILAIAN UMUM SEKOLAH -->
+        <section class="space-y-4 sm:space-y-5" id="section-umum">
+          <div class="border-b-2 border-amber-400/70 pb-2.5">
+            <h3 class="text-lg sm:text-xl font-extrabold text-brand-primaryDark">B. Penilaian Umum Sekolah</h3>
+            <p class="text-xs sm:text-sm text-slate-600 mt-1">Pilih angka yang paling sesuai dengan pengalaman Abi/Umi.</p>
+          </div>
+
+          <div class="bg-sky-50 text-sky-900 text-xs sm:text-sm p-3.5 rounded-xl flex items-start gap-2.5 border border-sky-200/80">
+            <i class="fa-solid fa-circle-info text-sky-600 mt-0.5 flex-shrink-0"></i>
+            <p class="leading-relaxed">
+              <strong>Panduan Skala:</strong> 4 = Sangat Baik/Puas • 3 = Baik/Puas • 2 = Cukup • 1 = Kurang
+            </p>
+          </div>
+
+          <div class="space-y-4">
+            <!-- Q1 -->
+            <div class="bg-white p-4 sm:p-5 rounded-2xl shadow-soft border border-slate-200/80 req-radio-group" id="group-q1">
+              <p class="font-bold text-slate-800 text-sm sm:text-base mb-3.5 leading-snug">
+                1. Bagaimana perkembangan belajar dan tahfizh anak Abi/Umi selama bulan ini? <span class="text-red-500">*</span>
+              </p>
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                <label class="cursor-pointer"><input type="radio" name="umum_q1" value="4" class="peer hidden scale-radio"><div class="min-h-[46px] flex items-center justify-center text-center py-2 px-2.5 text-xs sm:text-sm font-semibold border-2 border-slate-200 rounded-xl peer-hover:border-brand-primary transition-all">4 - Sangat Baik</div></label>
+                <label class="cursor-pointer"><input type="radio" name="umum_q1" value="3" class="peer hidden scale-radio"><div class="min-h-[46px] flex items-center justify-center text-center py-2 px-2.5 text-xs sm:text-sm font-semibold border-2 border-slate-200 rounded-xl peer-hover:border-brand-primary transition-all">3 - Baik/Puas</div></label>
+                <label class="cursor-pointer"><input type="radio" name="umum_q1" value="2" class="peer hidden scale-radio"><div class="min-h-[46px] flex items-center justify-center text-center py-2 px-2.5 text-xs sm:text-sm font-semibold border-2 border-slate-200 rounded-xl peer-hover:border-brand-primary transition-all">2 - Cukup</div></label>
+                <label class="cursor-pointer"><input type="radio" name="umum_q1" value="1" class="peer hidden scale-radio"><div class="min-h-[46px] flex items-center justify-center text-center py-2 px-2.5 text-xs sm:text-sm font-semibold border-2 border-slate-200 rounded-xl peer-hover:border-brand-primary transition-all">1 - Kurang</div></label>
+              </div>
+            </div>
+
+            <!-- Q2 -->
+            <div class="bg-white p-4 sm:p-5 rounded-2xl shadow-soft border border-slate-200/80 req-radio-group" id="group-q2">
+              <p class="font-bold text-slate-800 text-sm sm:text-base mb-3.5 leading-snug">
+                2. Bagaimana komunikasi dan pelayanan sekolah kepada Abi/Umi? <span class="text-red-500">*</span>
+              </p>
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                <label class="cursor-pointer"><input type="radio" name="umum_q2" value="4" class="peer hidden scale-radio"><div class="min-h-[46px] flex items-center justify-center text-center py-2 px-2.5 text-xs sm:text-sm font-semibold border-2 border-slate-200 rounded-xl peer-hover:border-brand-primary transition-all">4 - Sangat Baik</div></label>
+                <label class="cursor-pointer"><input type="radio" name="umum_q2" value="3" class="peer hidden scale-radio"><div class="min-h-[46px] flex items-center justify-center text-center py-2 px-2.5 text-xs sm:text-sm font-semibold border-2 border-slate-200 rounded-xl peer-hover:border-brand-primary transition-all">3 - Baik/Puas</div></label>
+                <label class="cursor-pointer"><input type="radio" name="umum_q2" value="2" class="peer hidden scale-radio"><div class="min-h-[46px] flex items-center justify-center text-center py-2 px-2.5 text-xs sm:text-sm font-semibold border-2 border-slate-200 rounded-xl peer-hover:border-brand-primary transition-all">2 - Cukup</div></label>
+                <label class="cursor-pointer"><input type="radio" name="umum_q2" value="1" class="peer hidden scale-radio"><div class="min-h-[46px] flex items-center justify-center text-center py-2 px-2.5 text-xs sm:text-sm font-semibold border-2 border-slate-200 rounded-xl peer-hover:border-brand-primary transition-all">1 - Kurang</div></label>
+              </div>
+            </div>
+
+            <!-- Q3 -->
+            <div class="bg-white p-4 sm:p-5 rounded-2xl shadow-soft border border-slate-200/80 req-radio-group" id="group-q3">
+              <p class="font-bold text-slate-800 text-sm sm:text-base mb-3.5 leading-snug">
+                3. Bagaimana kenyamanan, keamanan, dan kebersihan lingkungan sekolah? <span class="text-red-500">*</span>
+              </p>
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                <label class="cursor-pointer"><input type="radio" name="umum_q3" value="4" class="peer hidden scale-radio"><div class="min-h-[46px] flex items-center justify-center text-center py-2 px-2.5 text-xs sm:text-sm font-semibold border-2 border-slate-200 rounded-xl peer-hover:border-brand-primary transition-all">4 - Sangat Baik</div></label>
+                <label class="cursor-pointer"><input type="radio" name="umum_q3" value="3" class="peer hidden scale-radio"><div class="min-h-[46px] flex items-center justify-center text-center py-2 px-2.5 text-xs sm:text-sm font-semibold border-2 border-slate-200 rounded-xl peer-hover:border-brand-primary transition-all">3 - Baik/Puas</div></label>
+                <label class="cursor-pointer"><input type="radio" name="umum_q3" value="2" class="peer hidden scale-radio"><div class="min-h-[46px] flex items-center justify-center text-center py-2 px-2.5 text-xs sm:text-sm font-semibold border-2 border-slate-200 rounded-xl peer-hover:border-brand-primary transition-all">2 - Cukup</div></label>
+                <label class="cursor-pointer"><input type="radio" name="umum_q3" value="1" class="peer hidden scale-radio"><div class="min-h-[46px] flex items-center justify-center text-center py-2 px-2.5 text-xs sm:text-sm font-semibold border-2 border-slate-200 rounded-xl peer-hover:border-brand-primary transition-all">1 - Kurang</div></label>
+              </div>
+            </div>
+
+            <!-- Q4 -->
+            <div class="bg-white p-4 sm:p-5 rounded-2xl shadow-soft border border-slate-200/80 req-radio-group" id="group-q4">
+              <p class="font-bold text-slate-800 text-sm sm:text-base mb-3.5 leading-snug">
+                4. Seberapa puas Abi/Umi terhadap pendidikan yang diberikan Sekolah? <span class="text-red-500">*</span>
+              </p>
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                <label class="cursor-pointer"><input type="radio" name="umum_q4" value="4" class="peer hidden scale-radio"><div class="min-h-[46px] flex items-center justify-center text-center py-2 px-2.5 text-xs sm:text-sm font-semibold border-2 border-slate-200 rounded-xl peer-hover:border-brand-primary transition-all">4 - Sangat Puas</div></label>
+                <label class="cursor-pointer"><input type="radio" name="umum_q4" value="3" class="peer hidden scale-radio"><div class="min-h-[46px] flex items-center justify-center text-center py-2 px-2.5 text-xs sm:text-sm font-semibold border-2 border-slate-200 rounded-xl peer-hover:border-brand-primary transition-all">3 - Puas</div></label>
+                <label class="cursor-pointer"><input type="radio" name="umum_q4" value="2" class="peer hidden scale-radio"><div class="min-h-[46px] flex items-center justify-center text-center py-2 px-2.5 text-xs sm:text-sm font-semibold border-2 border-slate-200 rounded-xl peer-hover:border-brand-primary transition-all">2 - Cukup</div></label>
+                <label class="cursor-pointer"><input type="radio" name="umum_q4" value="1" class="peer hidden scale-radio"><div class="min-h-[46px] flex items-center justify-center text-center py-2 px-2.5 text-xs sm:text-sm font-semibold border-2 border-slate-200 rounded-xl peer-hover:border-brand-primary transition-all">1 - Kurang</div></label>
+              </div>
+            </div>
+
+            <!-- Q5 -->
+            <div class="bg-white p-4 sm:p-5 rounded-2xl shadow-soft border border-slate-200/80 req-radio-group" id="group-q5">
+              <p class="font-bold text-slate-800 text-sm sm:text-base mb-3.5 leading-snug">
+                5. Seberapa besar Abi/Umi merekomendasikan Sekolah kepada orang lain? <span class="text-red-500">*</span>
+              </p>
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                <label class="cursor-pointer"><input type="radio" name="umum_q5" value="4" class="peer hidden scale-radio"><div class="min-h-[46px] flex items-center justify-center text-center py-2 px-2.5 text-xs sm:text-sm font-semibold border-2 border-slate-200 rounded-xl peer-hover:border-brand-primary transition-all">4 - Sangat Bersedia</div></label>
+                <label class="cursor-pointer"><input type="radio" name="umum_q5" value="3" class="peer hidden scale-radio"><div class="min-h-[46px] flex items-center justify-center text-center py-2 px-2.5 text-xs sm:text-sm font-semibold border-2 border-slate-200 rounded-xl peer-hover:border-brand-primary transition-all">3 - Bersedia</div></label>
+                <label class="cursor-pointer"><input type="radio" name="umum_q5" value="2" class="peer hidden scale-radio"><div class="min-h-[46px] flex items-center justify-center text-center py-2 px-2.5 text-xs sm:text-sm font-semibold border-2 border-slate-200 rounded-xl peer-hover:border-brand-primary transition-all">2 - Cukup</div></label>
+                <label class="cursor-pointer"><input type="radio" name="umum_q5" value="1" class="peer hidden scale-radio"><div class="min-h-[46px] flex items-center justify-center text-center py-2 px-2.5 text-xs sm:text-sm font-semibold border-2 border-slate-200 rounded-xl peer-hover:border-brand-primary transition-all">1 - Kurang</div></label>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- SECTION C: SUARA ABI/UMI -->
+        <section class="space-y-4 sm:space-y-5" id="section-suara">
+          <div class="border-b-2 border-amber-400/70 pb-2.5">
+            <h3 class="text-lg sm:text-xl font-extrabold text-brand-primaryDark">C. Suara Abi/Umi</h3>
+            <p class="text-xs sm:text-sm text-slate-600 mt-1">Jawablah pertanyaan di bawah ini dengan singkat, jelas, dan jujur.</p>
+          </div>
+
+          <div class="space-y-5">
+            <!-- PERTANYAAN BARU -->
+            <div id="container-nyaman" class="bg-brand-primarySoft/50 p-4 rounded-2xl border border-teal-200/70">
+              <label for="suara_nyaman" class="block text-sm sm:text-base font-bold text-slate-800 mb-2 leading-snug">
+                1. Apa yang menurut Abi/Umi paling nyaman ketika menyekolahkan anak di sini? <span class="text-red-500">*</span>
+              </label>
+              <textarea name="suara_nyaman" id="suara_nyaman" rows="3" placeholder="Tuliskan hal yang membuat Abi/Umi merasa paling nyaman..." class="input-field req-textarea w-full px-3.5 py-3 border border-slate-300 rounded-xl focus:outline-none resize-y bg-white placeholder-slate-400"></textarea>
+            </div>
+
+            <div id="container-suka" class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-soft">
+              <label for="suara_suka" class="block text-sm sm:text-base font-bold text-slate-800 mb-2 leading-snug">
+                2. Apa yang paling Abi/Umi sukai dari sekolah bulan ini? <span class="text-red-500">*</span>
+              </label>
+              <textarea name="suara_suka" id="suara_suka" rows="3" placeholder="Tuliskan hal yang paling disukai bulan ini..." class="input-field req-textarea w-full px-3.5 py-3 border border-slate-300 rounded-xl focus:outline-none resize-y bg-white placeholder-slate-400"></textarea>
+            </div>
+
+            <div id="container-perbaiki" class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-soft">
+              <label for="suara_perbaiki" class="block text-sm sm:text-base font-bold text-slate-800 mb-2 leading-snug">
+                3. Apa yang menurut Abi/Umi masih perlu diperbaiki? <span class="text-red-500">*</span>
+              </label>
+              <textarea name="suara_perbaiki" id="suara_perbaiki" rows="3" placeholder="Tuliskan hal yang menurut Abi/Umi perlu ditingkatkan..." class="input-field req-textarea w-full px-3.5 py-3 border border-slate-300 rounded-xl focus:outline-none resize-y bg-white placeholder-slate-400"></textarea>
+            </div>
+
+            <div id="container-kecewa" class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-soft">
+              <label for="suara_kecewa" class="block text-sm sm:text-base font-bold text-slate-800 mb-2 leading-snug">
+                4. Apakah ada hal yang kurang berkenan atau mengecewakan Abi/Umi selama bulan ini? <span class="text-red-500">*</span>
+              </label>
+              <textarea name="suara_kecewa" id="suara_kecewa" rows="3" placeholder="Tuliskan jika ada kendala/kekecewaan (atau tulis 'Tidak ada')..." class="input-field req-textarea w-full px-3.5 py-3 border border-slate-300 rounded-xl focus:outline-none resize-y bg-white placeholder-slate-400"></textarea>
+            </div>
+
+            <div id="container-saran" class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-soft">
+              <label for="suara_saran" class="block text-sm sm:text-base font-bold text-slate-800 mb-2 leading-snug">
+                5. Apa saran atau ide Abi/Umi untuk sekolah ke depan? <span class="text-red-500">*</span>
+              </label>
+              <textarea name="suara_saran" id="suara_saran" rows="3" placeholder="Tuliskan saran atau ide membangun untuk sekolah..." class="input-field req-textarea w-full px-3.5 py-3 border border-slate-300 rounded-xl focus:outline-none resize-y bg-white placeholder-slate-400"></textarea>
+            </div>
+          </div>
+        </section>
+
+        <!-- TOMBOL KIRIM -->
+        <div class="pt-5 border-t border-slate-200">
+          <button type="button" onclick="validateAndSubmit(event)" id="btnSubmit" class="w-full sm:w-auto sm:min-w-[220px] px-8 py-4 bg-brand-primary hover:bg-brand-primaryDark active:scale-[0.99] text-white font-bold text-base rounded-xl shadow-brand transition-all flex items-center justify-center gap-2.5 mx-auto sm:ml-auto sm:mr-0">
+            <i class="fa-solid fa-paper-plane"></i> Kirim Penilaian
+          </button>
+        </div>
+      </form>
+    </main>
+
+    <!-- DASHBOARD ADMIN -->
+    <div id="dashboard-content" class="hidden">
+      <div class="bg-white/95 backdrop-blur-md shadow-xl rounded-2xl sm:rounded-3xl overflow-hidden border-t-8 border-slate-800 p-4 sm:p-8 min-h-[500px]">
+        <header class="flex flex-col md:flex-row justify-between items-start md:items-center mb-6 pb-4 border-b border-slate-200 gap-4">
+          <div>
+            <h2 class="text-xl sm:text-2xl font-extrabold text-slate-800 flex items-center gap-2">
+              <i class="fa-solid fa-chart-line text-brand-primary"></i> Dashboard Laporan Feedback
+            </h2>
+            <p class="text-slate-500 mt-1 text-xs sm:text-sm">Rekapitulasi masukan, penilaian, dan suara Abi/Umi.</p>
+          </div>
+          <div class="flex items-center gap-2 flex-wrap w-full md:w-auto print-hidden">
+            <button type="button" onclick="window.print()" class="flex-1 sm:flex-none justify-center bg-rose-600 hover:bg-rose-700 text-white px-3.5 py-2.5 rounded-xl font-bold shadow-sm flex items-center gap-2 transition-colors text-xs sm:text-sm">
+              <i class="fa-solid fa-file-pdf"></i> PDF
+            </button>
+            <button type="button" onclick="copyLaporanWA()" class="flex-1 sm:flex-none justify-center bg-emerald-600 hover:bg-emerald-700 text-white px-3.5 py-2.5 rounded-xl font-bold shadow-sm flex items-center gap-2 transition-colors text-xs sm:text-sm">
+              <i class="fa-brands fa-whatsapp text-base"></i> Copy WA
+            </button>
+            <div class="w-full sm:w-auto text-center bg-brand-primarySoft text-brand-primaryDark border border-teal-200 px-3.5 py-2.5 rounded-xl font-bold text-xs sm:text-sm">
+              Total Responden: <span id="dash-total">0</span>
+            </div>
+          </div>
+        </header>
+
+        <div id="dash-loader" class="flex flex-col items-center justify-center py-16">
+          <div class="loader mb-3"></div>
+          <p class="text-slate-600 font-medium text-sm">Mengambil data dari server...</p>
+        </div>
+
+        <div id="dash-data" class="hidden space-y-6">
+          <!-- Tab Navigation (Scrollable di Mobile) -->
+          <div class="flex gap-1.5 border-b border-slate-200 overflow-x-auto no-scrollbar pb-1 print-hidden">
+            <button type="button" onclick="switchTab('tab-umum')" id="btn-tab-umum" class="dash-tab active whitespace-nowrap px-3.5 py-2.5 text-xs sm:text-sm font-bold text-brand-primary border-b-2 border-brand-primary transition-colors">📊 Umum</button>
+            <button type="button" onclick="switchTab('tab-guru')" id="btn-tab-guru" class="dash-tab whitespace-nowrap px-3.5 py-2.5 text-xs sm:text-sm font-bold text-slate-500 hover:text-slate-700 transition-colors">👑 Ranking Guru</button>
+            <button type="button" onclick="switchTab('tab-nyaman')" id="btn-tab-nyaman" class="dash-tab whitespace-nowrap px-3.5 py-2.5 text-xs sm:text-sm font-bold text-slate-500 hover:text-slate-700 transition-colors">✨ Paling Nyaman</button>
+            <button type="button" onclick="switchTab('tab-suka')" id="btn-tab-suka" class="dash-tab whitespace-nowrap px-3.5 py-2.5 text-xs sm:text-sm font-bold text-slate-500 hover:text-slate-700 transition-colors">Disukai</button>
+            <button type="button" onclick="switchTab('tab-perbaiki')" id="btn-tab-perbaiki" class="dash-tab whitespace-nowrap px-3.5 py-2.5 text-xs sm:text-sm font-bold text-slate-500 hover:text-slate-700 transition-colors">Perlu Diperbaiki</button>
+            <button type="button" onclick="switchTab('tab-kecewa')" id="btn-tab-kecewa" class="dash-tab whitespace-nowrap px-3.5 py-2.5 text-xs sm:text-sm font-bold text-slate-500 hover:text-slate-700 transition-colors">Kekecewaan</button>
+            <button type="button" onclick="switchTab('tab-saran')" id="btn-tab-saran" class="dash-tab whitespace-nowrap px-3.5 py-2.5 text-xs sm:text-sm font-bold text-slate-500 hover:text-slate-700 transition-colors">Saran/Ide</button>
+          </div>
+
+          <!-- Tab Contents -->
+          <div id="tab-umum" class="tab-content block">
+            <h3 class="hidden print-title">KESIMPULAN PENILAIAN UMUM</h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5" id="content-umum"></div>
+          </div>
+          <div id="tab-guru" class="tab-content hidden grid grid-cols-1 md:grid-cols-2 gap-4">
+            <h3 class="hidden print-title">RANKING & CATATAN GURU</h3>
+          </div>
+          <div id="tab-nyaman" class="tab-content hidden grid grid-cols-1 md:grid-cols-2 gap-3.5">
+            <h3 class="hidden print-title">HAL YANG PALING NYAMAN</h3>
+          </div>
+          <div id="tab-suka" class="tab-content hidden grid grid-cols-1 md:grid-cols-2 gap-3.5">
+            <h3 class="hidden print-title">HAL YANG DISUKAI</h3>
+          </div>
+          <div id="tab-perbaiki" class="tab-content hidden grid grid-cols-1 md:grid-cols-2 gap-3.5">
+            <h3 class="hidden print-title">HAL YANG PERLU DIPERBAIKI</h3>
+          </div>
+          <div id="tab-kecewa" class="tab-content hidden grid grid-cols-1 md:grid-cols-2 gap-3.5">
+            <h3 class="hidden print-title">HAL YANG MENGECEWAKAN</h3>
+          </div>
+          <div id="tab-saran" class="tab-content hidden grid grid-cols-1 md:grid-cols-2 gap-3.5">
+            <h3 class="hidden print-title">SARAN DAN MASUKAN</h3>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Footer Kecil -->
+    <footer class="text-center text-xs text-slate-400 mt-6 mb-2 print-hidden">
+      &copy; Yayasan Huda Wan Nurul Qur'ani Seruway • Sistem Evaluasi Anonim
+    </footer>
+  </div>
+
+  <!-- MODAL LOGIN ADMIN -->
+  <div id="loginModal" class="fixed inset-0 z-50 flex items-center justify-center hidden bg-slate-900/60 backdrop-blur-sm p-4 transition-opacity">
+    <div class="bg-white rounded-2xl p-6 max-w-sm w-full shadow-2xl text-center">
+      <div class="w-12 h-12 bg-slate-100 rounded-full flex items-center justify-center mx-auto mb-3">
+        <i class="fa-solid fa-lock text-slate-700 text-lg"></i>
+      </div>
+      <h3 class="text-xl font-bold text-slate-800 mb-1">Akses Admin</h3>
+      <p class="text-slate-500 text-sm mb-4">Masukkan password untuk melihat laporan.</p>
+      <input type="password" id="adminPassword" onkeydown="if(event.key==='Enter') verifyPassword()" class="w-full px-4 py-3 border border-slate-300 rounded-xl focus:outline-none focus:border-brand-primary text-center mb-3 text-lg tracking-widest" placeholder="••••">
+      <p id="loginError" class="text-red-500 text-xs font-bold mb-3 hidden">Password salah! Silakan coba lagi.</p>
+      <div class="flex gap-2.5">
+        <button type="button" onclick="closeLoginModal()" class="w-1/2 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold rounded-xl transition-colors">Batal</button>
+        <button type="button" onclick="verifyPassword()" class="w-1/2 py-2.5 bg-slate-800 hover:bg-slate-900 text-white font-bold rounded-xl transition-colors">Masuk</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL SUKSES KIRIM -->
+  <div id="successModal" class="fixed inset-0 z-50 flex items-center justify-center hidden bg-slate-900/60 backdrop-blur-sm p-4 transition-opacity">
+    <div class="bg-white rounded-2xl p-6 sm:p-8 max-w-md w-full shadow-2xl text-center transform scale-95 transition-transform duration-300" id="modalContent">
+      <div class="w-20 h-20 bg-brand-primarySoft rounded-full flex items-center justify-center mx-auto mb-4 border-4 border-brand-primary">
+        <i class="fa-solid fa-check text-4xl text-brand-primary"></i>
+      </div>
+      <h3 class="text-2xl font-extrabold text-slate-800 mb-2">Jazakumullahu Khairan!</h3>
+      <p class="text-slate-600 text-sm sm:text-base mb-6 leading-relaxed">Terima kasih Abi/Umi. Feedback dan penilaian telah berhasil dikirim ke sistem sekolah.</p>
+      <button type="button" onclick="closeModal()" class="w-full py-3.5 bg-amber-500 hover:bg-amber-600 text-white font-bold rounded-xl transition-colors shadow-accent">
+        Tutup & Isi Lagi
+      </button>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // KONFIGURASI URL APPS SCRIPT & SPREADSHEET
+    // =========================================================================
+    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbz6qkZe25KtfUuW_g1sPbQLxDIZAqGQTizTUVoZTbx5dYWLIWMnknbwWqTlX0AmCcs/exec";
+    const SHEET_CSV_GURU = "https://docs.google.com/spreadsheets/d/e/2PACX-1vTj9NDKstrj0d9JH7PSMGc4X9ZP1JEarvqoXhF2BZcesqs52oW_jYNKd_fI832uYg/pub?gid=1632329455&single=true&output=csv";
+    const SHEET_CSV_DASHBOARD = "https://docs.google.com/spreadsheets/d/e/2PACX-1vTDT59CAJYS7ia3QdrpVWoExxbU3WEYyYioG5_w4xhbpA6LsRNLi3FnSXz1fnHJ8-v2wJ19w5hP9Sm_/pub?gid=1776891722&single=true&output=csv";
+
+    let waliTahfizhMap = new Map();
+    let waliSDMap = new Map();
+
+    document.addEventListener('DOMContentLoaded', fetchGuruData);
+
+    // =========================================================================
+    // HELPER TOAST NOTIFIKASI (PENGGANTI ALERT)
+    // =========================================================================
+    function showToast(type, message) {
+      const toastId = type === 'success' ? 'successToast' : 'errorToast';
+      const textId = type === 'success' ? 'successToastText' : 'errorToastText';
+      const toast = document.getElementById(toastId);
+      const textEl = document.getElementById(textId);
+      if (!toast || !textEl) return;
+
+      textEl.textContent = message;
+      toast.classList.remove('opacity-0', 'pointer-events-none', '-translate-y-4');
+      clearTimeout(toast._timer);
+      toast._timer = setTimeout(() => {
+        toast.classList.add('opacity-0', 'pointer-events-none', '-translate-y-4');
+      }, 3500);
+    }
+
+    // =========================================================================
+    // PENGAMBILAN & PARSING DATA GURU DARI GOOGLE SHEETS
+    // =========================================================================
+    async function fetchGuruData() {
+      try {
+        const response = await fetch(SHEET_CSV_GURU);
+        if (!response.ok) throw new Error("Gagal mengambil data Sheet");
+        const csvText = await response.text();
+
+        processDataGuru(csvText);
+
+        document.getElementById('data-loader').classList.add('hidden');
+        document.getElementById('feedbackForm').classList.remove('hidden');
+      } catch (error) {
+        console.error(error);
+        document.getElementById('data-loader').innerHTML = `
+          <div class="text-red-500 font-bold mb-2"><i class="fa-solid fa-triangle-exclamation text-3xl"></i></div>
+          <p class="text-red-700 text-sm text-center font-medium">Gagal memuat data guru.<br>Periksa koneksi internet Anda lalu muat ulang halaman.</p>
+          <button type="button" onclick="location.reload()" class="mt-4 px-4 py-2 bg-brand-primary text-white text-sm font-bold rounded-xl">Muat Ulang</button>
+        `;
+      }
+    }
+
+    function parseCSV(str) {
+      const arr = [];
+      let quote = false;
+      for (let row = 0, col = 0, c = 0; c < str.length; c++) {
+        let cc = str[c], nc = str[c + 1];
+        arr[row] = arr[row] || [];
+        arr[row][col] = arr[row][col] || '';
+        if (cc == '"' && quote && nc == '"') { arr[row][col] += cc; ++c; continue; }
+        if (cc == '"') { quote = !quote; continue; }
+        if (cc == ',' && !quote) { ++col; continue; }
+        if (cc == '\r' && nc == '\n' && !quote) { ++row; col = 0; ++c; continue; }
+        if (cc == '\n' && !quote) { ++row; col = 0; continue; }
+        if (cc == '\r' && !quote) { ++row; col = 0; continue; }
+        arr[row][col] += cc;
+      }
+      return arr;
+    }
+
+    function processDataGuru(csvText) {
+      const data = parseCSV(csvText);
+      const headers = data[0] || [];
+
+      const idxWaliTahfizh = headers.findIndex(h => h && h.toUpperCase().includes('WALI KELAS TAHFIZH'));
+      const idxRombelTahfizh = headers.findIndex(h => h && h.toUpperCase().includes('ROMBEL TAHFIZH'));
+      const idxWaliSD = headers.findIndex(h => h && h.toUpperCase().includes('WALI KELAS SD'));
+      const idxRombelSD = headers.findIndex(h => h && h.toUpperCase().includes('ROMBEL SD'));
+
+      for (let i = 1; i < data.length; i++) {
+        const row = data[i];
+        if (!row) continue;
+        if (idxWaliTahfizh > -1 && row[idxWaliTahfizh] && row[idxWaliTahfizh].trim() !== "") {
+          waliTahfizhMap.set(row[idxWaliTahfizh].trim(), row[idxRombelTahfizh] ? row[idxRombelTahfizh].trim() : '');
+        }
+        if (idxWaliSD > -1 && row[idxWaliSD] && row[idxWaliSD].trim() !== "") {
+          waliSDMap.set(row[idxWaliSD].trim(), row[idxRombelSD] ? row[idxRombelSD].trim() : '');
+        }
+      }
+
+      setupSearchableSelect('inputWaliTahfizh', 'listWaliTahfizh', 'waliTahfizh', 'rombelTahfizh', waliTahfizhMap, updateFormSectionA);
+      setupSearchableSelect('inputWaliSD', 'listWaliSD', 'waliSD', 'rombelSD', waliSDMap, updateFormSectionA);
+    }
+
+    function setupSearchableSelect(inputId, listId, hiddenId, rombelId, dataMap, callback) {
+      const input = document.getElementById(inputId);
+      const list = document.getElementById(listId);
+      const hidden = document.getElementById(hiddenId);
+      const rombel = document.getElementById(rombelId);
+
+      const renderList = (filter = "") => {
+        list.innerHTML = "";
+        let count = 0;
+        dataMap.forEach((r, nama) => {
+          if (nama.toLowerCase().includes(filter.toLowerCase())) {
+            const li = document.createElement('li');
+            li.className = "px-4 py-3 hover:bg-brand-primarySoft active:bg-brand-primaryLight cursor-pointer text-slate-700 font-medium text-sm transition-colors";
+            li.textContent = nama;
+            li.onclick = () => {
+              input.value = nama;
+              hidden.value = nama;
+              rombel.value = r || '-';
+              list.classList.add('hidden');
+              clearError(input);
+              callback();
+            };
+            list.appendChild(li);
+            count++;
+          }
+        });
+        if (count === 0) {
+          list.innerHTML = '<li class="px-4 py-3 text-slate-400 italic text-sm">Nama guru tidak ditemukan</li>';
+        }
+      };
+
+      input.addEventListener('focus', () => {
+        renderList(input.value);
+        list.classList.remove('hidden');
+      });
+
+      input.addEventListener('input', (e) => {
+        hidden.value = "";
+        rombel.value = "";
+        renderList(e.target.value);
+        list.classList.remove('hidden');
+        callback();
+      });
+
+      document.addEventListener('click', (e) => {
+        if (!input.contains(e.target) && !list.contains(e.target)) {
+          list.classList.add('hidden');
+          if (hidden.value === "" && input.value !== "") {
+            input.value = "";
+            callback();
+          }
+        }
+      });
+    }
+
+    // =========================================================================
+    // SECTION A: KARTU PENILAIAN GURU (KRITIK/CATATAN WAJIB DIISI)
+    // =========================================================================
+    function updateFormSectionA() {
+      const hTahfizh = document.getElementById('waliTahfizh').value;
+      const hSD = document.getElementById('waliSD').value;
+      const guruContainer = document.getElementById('guruContainer');
+
+      guruContainer.innerHTML = '';
+
+      const guruDipilih = [];
+      if (hTahfizh !== "") guruDipilih.push({ id: 'tahfizh', nama: hTahfizh, mapel: 'Wali Kelas Tahfizh' });
+      if (hSD !== "") guruDipilih.push({ id: 'sd', nama: hSD, mapel: 'Wali Kelas SD' });
+
+      if (guruDipilih.length === 0) {
+        guruContainer.innerHTML = `
+          <div class="text-center py-7 px-4 text-slate-500 text-sm italic bg-slate-50 rounded-2xl border border-dashed border-slate-300">
+            <i class="fa-solid fa-arrow-up text-brand-primary mb-2 block text-lg"></i>
+            Silakan pilih Wali Kelas Tahfizh dan Wali Kelas SD di atas terlebih dahulu.
+          </div>
+        `;
+        return;
+      }
+
+      guruDipilih.forEach((guru) => {
+        const safeId = guru.id + "_" + guru.nama.replace(/\W/g, '');
+        const guruHTML = `
+          <div class="bg-white p-4 sm:p-5 rounded-2xl shadow-soft border border-teal-200/80 transition-all" id="container_rating_${safeId}">
+            <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-4 gap-3 pb-3 border-b border-slate-100">
+              <div>
+                <h4 class="font-extrabold text-slate-800 text-base sm:text-lg leading-snug">${guru.nama}</h4>
+                <span class="inline-block px-2.5 py-0.5 bg-brand-primarySoft text-brand-primaryDark border border-teal-200 text-xs font-bold rounded-full mt-1">${guru.mapel}</span>
+              </div>
+
+              <div class="w-full sm:w-auto flex flex-col sm:items-end gap-1">
+                <span class="text-xs sm:text-sm font-semibold text-slate-500" id="rating-text-${safeId}">
+                  Beri Nilai Bintang: <span class="text-red-500">*</span>
+                </span>
+                <div class="star-rating text-2xl sm:text-3xl" data-guru="${safeId}">
+                  <input type="hidden" name="rating_${safeId}" id="rating_${safeId}" class="req-rating">
+                  <i class="fa-solid fa-star" data-value="5" title="Sangat Baik"></i>
+                  <i class="fa-solid fa-star" data-value="4" title="Baik"></i>
+                  <i class="fa-solid fa-star" data-value="3" title="Cukup"></i>
+                  <i class="fa-solid fa-star" data-value="2" title="Kurang"></i>
+                  <i class="fa-solid fa-star" data-value="1" title="Sangat Kurang"></i>
+                </div>
+              </div>
+            </div>
+
+            <div>
+              <label for="catatan_${safeId}" class="block text-xs sm:text-sm font-bold text-slate-700 mb-1.5">
+                Kritik, Saran & Catatan untuk Guru Ini <span class="text-red-500">*</span>
+              </label>
+              <textarea
+                name="catatan_${safeId}"
+                id="catatan_${safeId}"
+                rows="3"
+                class="input-field req-textarea w-full px-3.5 py-2.5 border border-slate-300 rounded-xl focus:outline-none resize-y bg-slate-50/70 focus:bg-white text-slate-800 placeholder-slate-400"
+                placeholder="Wajib diisi: Tuliskan kritik, masukan, atau apresiasi Abi/Umi untuk guru ini..."
+              ></textarea>
+              <p class="text-[11px] sm:text-xs text-slate-500 mt-1">
+                <i class="fa-solid fa-circle-exclamation text-amber-500 mr-1"></i>Kolom kritik/catatan guru tidak boleh kosong.
+              </p>
+            </div>
+          </div>
+        `;
+        guruContainer.insertAdjacentHTML('beforeend', guruHTML);
+      });
+
+      setupStarRatings();
+    }
+
+    function setupStarRatings() {
+      document.querySelectorAll('.star-rating').forEach(container => {
+        const stars = container.querySelectorAll('.fa-star');
+        const hiddenInput = container.querySelector('input[type="hidden"]');
+        const textLabel = document.getElementById(`rating-text-${container.dataset.guru}`);
+        const containerDiv = document.getElementById(`container_rating_${container.dataset.guru}`);
+        const labels = { 1: "Sangat Kurang", 2: "Kurang", 3: "Cukup", 4: "Baik", 5: "Sangat Baik" };
+
+        stars.forEach(star => {
+          star.addEventListener('click', function () {
+            hiddenInput.value = this.dataset.value;
+            stars.forEach(s => s.classList.remove('active'));
+
+            this.classList.add('active');
+            let nextSibling = this.nextElementSibling;
+            while (nextSibling) {
+              if (nextSibling.classList.contains('fa-star')) nextSibling.classList.add('active');
+              nextSibling = nextSibling.nextElementSibling;
+            }
+            textLabel.innerHTML = `<span class="text-brand-primary font-bold">${this.dataset.value} Bintang - ${labels[this.dataset.value]}</span>`;
+            if (containerDiv) containerDiv.classList.remove('error-border', 'error-ring');
+          });
+        });
+      });
+    }
+
+    // =========================================================================
+    // VALIDASI & PENGIRIMAN FORM
+    // =========================================================================
+    function showError(element, isContainer = false) {
+      if (isContainer) {
+        element.classList.add('error-border', 'error-ring');
+        element.addEventListener('click', () => element.classList.remove('error-border', 'error-ring'), { once: true });
+      } else {
+        element.classList.add('error-border', 'error-ring');
+        element.addEventListener('input', () => clearError(element), { once: true });
+      }
+    }
+
+    function clearError(element) {
+      element.classList.remove('error-border', 'error-ring');
+    }
+
+    async function validateAndSubmit(event) {
+      event.preventDefault();
+
+      let isValid = true;
+      let firstErrorElement = null;
+      let customErrorMsg = "Mohon lengkapi semua kolom yang bertanda wajib (*)!";
+
+      // 1. Validasi Wali Kelas
+      const reqInputs = document.querySelectorAll('.req-hidden');
+      reqInputs.forEach(hi => {
+        if (!hi.value) {
+          isValid = false;
+          const visualInput = document.getElementById(hi.id === 'waliTahfizh' ? 'inputWaliTahfizh' : 'inputWaliSD');
+          showError(visualInput);
+          if (!firstErrorElement) {
+            firstErrorElement = visualInput;
+            customErrorMsg = "Mohon pilih Wali Kelas Tahfizh dan Wali Kelas SD terlebih dahulu.";
+          }
+        }
+      });
+
+      // 2. Validasi Rating Bintang Guru
+      const reqRatings = document.querySelectorAll('.req-rating');
+      reqRatings.forEach(ri => {
+        if (!ri.value) {
+          isValid = false;
+          const container = document.getElementById(`container_${ri.id}`);
+          if (container) showError(container, true);
+          if (!firstErrorElement) {
+            firstErrorElement = container;
+            customErrorMsg = "Mohon berikan rating bintang untuk guru terlebih dahulu.";
+          }
+        }
+      });
+
+      // 3. Validasi Pilihan Ganda (Q1-Q5)
+      const radioGroups = ['umum_q1', 'umum_q2', 'umum_q3', 'umum_q4', 'umum_q5'];
+      radioGroups.forEach((name, index) => {
+        const checked = document.querySelector(`input[name="${name}"]:checked`);
+        if (!checked) {
+          isValid = false;
+          const groupContainer = document.getElementById(`group-q${index + 1}`);
+          showError(groupContainer, true);
+          if (!firstErrorElement) {
+            firstErrorElement = groupContainer;
+            customErrorMsg = "Mohon isi semua pilihan pada Penilaian Umum Sekolah.";
+          }
+        }
+      });
+
+      // 4. Validasi Semua Textarea (Termasuk Kritik Guru & Suara Abi/Umi)
+      const reqTextareas = document.querySelectorAll('.req-textarea');
+      reqTextareas.forEach(ta => {
+        if (!ta.value.trim()) {
+          isValid = false;
+          showError(ta);
+          if (!firstErrorElement) {
+            firstErrorElement = ta;
+            if (ta.name.startsWith('catatan_')) {
+              customErrorMsg = "Kritik/catatan terhadap guru wajib diisi dan tidak boleh kosong!";
+            } else {
+              customErrorMsg = "Mohon lengkapi semua kolom isian pada Suara Abi/Umi.";
+            }
+          }
+        }
+      });
+
+      if (!isValid) {
+        showToast('error', customErrorMsg);
+        if (firstErrorElement) {
+          firstErrorElement.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+        return;
+      }
+
+      await submitForm();
+    }
+
+    async function submitForm() {
+      const form = document.getElementById('feedbackForm');
+      const btnSubmit = document.getElementById('btnSubmit');
+      const originalBtnText = btnSubmit.innerHTML;
+
+      btnSubmit.disabled = true;
+      btnSubmit.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Mengirim...';
+      btnSubmit.classList.add('opacity-75', 'cursor-not-allowed');
+
+      const formData = new FormData(form);
+
+      try {
+        await fetch(SCRIPT_URL, {
+          method: 'POST',
+          body: formData,
+          mode: 'no-cors'
+        });
+
+        showSuccess();
+        form.reset();
+        document.getElementById('inputWaliTahfizh').value = "";
+        document.getElementById('inputWaliSD').value = "";
+        document.getElementById('waliTahfizh').value = "";
+        document.getElementById('waliSD').value = "";
+        document.getElementById('rombelTahfizh').value = "";
+        document.getElementById('rombelSD').value = "";
+        updateFormSectionA();
+        document.querySelectorAll('.scale-radio').forEach(r => r.checked = false);
+
+      } catch (error) {
+        console.error(error);
+        showToast('error', "Koneksi gagal. Pastikan Abi/Umi terhubung ke internet dan coba lagi.");
+      } finally {
+        btnSubmit.disabled = false;
+        btnSubmit.innerHTML = originalBtnText;
+        btnSubmit.classList.remove('opacity-75', 'cursor-not-allowed');
+      }
+    }
+
+    function showSuccess() {
+      const modal = document.getElementById('successModal');
+      const content = document.getElementById('modalContent');
+      modal.classList.remove('hidden');
+      setTimeout(() => {
+        content.classList.remove('scale-95');
+        content.classList.add('scale-100');
+      }, 10);
+    }
+
+    function closeModal() {
+      const modal = document.getElementById('successModal');
+      const content = document.getElementById('modalContent');
+      content.classList.remove('scale-100');
+      content.classList.add('scale-95');
+      setTimeout(() => {
+        modal.classList.add('hidden');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }, 250);
+    }
+
+    // =========================================================================
+    // ADMIN LOGIN & DASHBOARD LAPORAN
+    // =========================================================================
+    function openLoginModal() {
+      document.getElementById('loginModal').classList.remove('hidden');
+      setTimeout(() => document.getElementById('adminPassword').focus(), 50);
+    }
+
+    function closeLoginModal() {
+      document.getElementById('loginModal').classList.add('hidden');
+      document.getElementById('adminPassword').value = '';
+      document.getElementById('loginError').classList.add('hidden');
+    }
+
+    function verifyPassword() {
+      const pw = document.getElementById('adminPassword').value;
+      if (pw === '123') {
+        closeLoginModal();
+        openDashboard();
+      } else {
+        document.getElementById('loginError').classList.remove('hidden');
+      }
+    }
+
+    function openDashboard() {
+      document.getElementById('main-content').classList.add('hidden');
+      document.getElementById('btn-admin').classList.add('hidden');
+      document.getElementById('dashboard-content').classList.remove('hidden');
+      document.getElementById('btn-back-form').classList.remove('hidden');
+      fetchDashboardData();
+    }
+
+    function closeDashboard() {
+      document.getElementById('dashboard-content').classList.add('hidden');
+      document.getElementById('btn-back-form').classList.add('hidden');
+      document.getElementById('main-content').classList.remove('hidden');
+      document.getElementById('btn-admin').classList.remove('hidden');
+    }
+
+    async function fetchDashboardData() {
+      const dashLoader = document.getElementById('dash-loader');
+      const dashData = document.getElementById('dash-data');
+
+      dashLoader.classList.remove('hidden');
+      dashData.classList.add('hidden');
+
+      try {
+        const response = await fetch(SHEET_CSV_DASHBOARD);
+        if (!response.ok) throw new Error("Gagal mengambil data Dashboard");
+        const csvText = await response.text();
+
+        renderDashboard(csvText);
+
+        dashLoader.classList.add('hidden');
+        dashData.classList.remove('hidden');
+      } catch (error) {
+        console.error(error);
+        dashLoader.innerHTML = `<p class="text-red-600 font-bold text-sm text-center">Gagal memuat laporan. Periksa koneksi atau URL CSV Hasil.</p>`;
+      }
+    }
+
+    function renderDashboard(csvText) {
+      const data = parseCSV(csvText);
+      const headers = data[0];
+      if (!headers) return;
+
+      const findIdx = (keywords) => headers.findIndex(h => h && keywords.some(kw => h.toUpperCase().includes(kw)));
+
+      const idxNyaman = findIdx(['NYAMAN', 'PALING NYAMAN']);
+      const idxSuka = findIdx(['SUKA']);
+      const idxPerbaiki = findIdx(['PERBAIKI']);
+      const idxKecewa = findIdx(['KECEWA']);
+      const idxSaran = findIdx(['SARAN']);
+      const idxTgl = findIdx(['TIMESTAMP']);
+
+      const idxQ1 = findIdx(['UMUM Q1']);
+      const idxQ2 = findIdx(['UMUM Q2']);
+      const idxQ3 = findIdx(['UMUM Q3']);
+      const idxQ4 = findIdx(['UMUM Q4']);
+      const idxQ5 = findIdx(['UMUM Q5']);
+
+      const idxJSON = findIdx(['JSON', 'NILAI GURU']);
+      const idxWaliTahfizh = findIdx(['WALI TAHFIZH', 'WALI KELAS TAHFIZH']);
+      const idxWaliSD = findIdx(['WALI SD', 'WALI KELAS SD']);
+
+      let totalResp = Math.max(0, data.length - 1);
+      document.getElementById('dash-total').innerText = totalResp;
+
+      const tUmum = document.getElementById('content-umum');
+      const tGuru = document.getElementById('tab-guru');
+      const tNyaman = document.getElementById('tab-nyaman');
+      const tSuka = document.getElementById('tab-suka');
+      const tPerbaiki = document.getElementById('tab-perbaiki');
+      const tKecewa = document.getElementById('tab-kecewa');
+      const tSaran = document.getElementById('tab-saran');
+
+      // Reset kontainer tab (pertahankan .print-title)
+      tUmum.innerHTML = '';
+      [tGuru, tNyaman, tSuka, tPerbaiki, tKecewa, tSaran].forEach(tab => {
+        tab.querySelectorAll('div, p').forEach(el => el.remove());
+      });
+
+      let guruMap = new Map();
+      let waLaporan = { nyaman: [], suka: [], perbaiki: [], kecewa: [], saran: [] };
+      let sumsUmum = { q1: 0, q2: 0, q3: 0, q4: 0, q5: 0 };
+      let countsUmum = { q1: 0, q2: 0, q3: 0, q4: 0, q5: 0 };
+
+      for (let i = 1; i < data.length; i++) {
+        const row = data[i];
+        if (!row || row.length < 5) continue;
+
+        const tgl = row[idxTgl] ? new Date(row[idxTgl]).toLocaleDateString('id-ID') : 'Tanpa Tanggal';
+
+        if (idxQ1 > -1 && row[idxQ1]) { sumsUmum.q1 += parseInt(row[idxQ1]) || 0; countsUmum.q1++; }
+        if (idxQ2 > -1 && row[idxQ2]) { sumsUmum.q2 += parseInt(row[idxQ2]) || 0; countsUmum.q2++; }
+        if (idxQ3 > -1 && row[idxQ3]) { sumsUmum.q3 += parseInt(row[idxQ3]) || 0; countsUmum.q3++; }
+        if (idxQ4 > -1 && row[idxQ4]) { sumsUmum.q4 += parseInt(row[idxQ4]) || 0; countsUmum.q4++; }
+        if (idxQ5 > -1 && row[idxQ5]) { sumsUmum.q5 += parseInt(row[idxQ5]) || 0; countsUmum.q5++; }
+
+        if (idxNyaman > -1 && row[idxNyaman] && row[idxNyaman].trim()) {
+          tNyaman.innerHTML += createCard(row[idxNyaman], tgl, "text-teal-600", "fa-face-smile-beam");
+          waLaporan.nyaman.push(row[idxNyaman]);
+        }
+        if (idxSuka > -1 && row[idxSuka] && row[idxSuka].trim()) {
+          tSuka.innerHTML += createCard(row[idxSuka], tgl, "text-emerald-600", "fa-heart");
+          waLaporan.suka.push(row[idxSuka]);
+        }
+        if (idxPerbaiki > -1 && row[idxPerbaiki] && row[idxPerbaiki].trim()) {
+          tPerbaiki.innerHTML += createCard(row[idxPerbaiki], tgl, "text-amber-600", "fa-wrench");
+          waLaporan.perbaiki.push(row[idxPerbaiki]);
+        }
+        if (idxKecewa > -1 && row[idxKecewa] && row[idxKecewa].trim()) {
+          tKecewa.innerHTML += createCard(row[idxKecewa], tgl, "text-rose-500", "fa-face-frown");
+          waLaporan.kecewa.push(row[idxKecewa]);
+        }
+        if (idxSaran > -1 && row[idxSaran] && row[idxSaran].trim()) {
+          tSaran.innerHTML += createCard(row[idxSaran], tgl, "text-sky-600", "fa-lightbulb");
+          waLaporan.saran.push(row[idxSaran]);
+        }
+
+        // Ekstrak JSON Penilaian Guru
+        let jsonStr = idxJSON > -1 ? row[idxJSON] : null;
+        let wTahfizh = (idxWaliTahfizh > -1 && row[idxWaliTahfizh]) ? row[idxWaliTahfizh].trim() : null;
+        let wSD = (idxWaliSD > -1 && row[idxWaliSD]) ? row[idxWaliSD].trim() : null;
+
+        if (jsonStr && jsonStr.trim().startsWith('{')) {
+          try {
+            let parsed = JSON.parse(jsonStr);
+            let ratingT = null, noteT = null, ratingS = null, noteS = null;
+
+            for (let key in parsed) {
+              if (key.startsWith('rating_tahfizh')) ratingT = parseInt(parsed[key]);
+              if (key.startsWith('catatan_tahfizh')) noteT = parsed[key];
+              if (key.startsWith('rating_sd')) ratingS = parseInt(parsed[key]);
+              if (key.startsWith('catatan_sd')) noteS = parsed[key];
+            }
+
+            const addGuruStat = (nama, role, rating, note) => {
+              if (!nama || isNaN(rating) || !rating) return;
+              if (!guruMap.has(nama)) {
+                guruMap.set(nama, { role, r5: 0, r4: 0, r3: 0, r2: 0, r1: 0, total: 0, sum: 0, notes: [] });
+              }
+              let stat = guruMap.get(nama);
+              if (rating === 5) stat.r5++;
+              else if (rating === 4) stat.r4++;
+              else if (rating === 3) stat.r3++;
+              else if (rating === 2) stat.r2++;
+              else if (rating === 1) stat.r1++;
+              stat.total++;
+              stat.sum += rating;
+              if (note && note.trim() !== "") stat.notes.push(note.trim());
+            };
+
+            addGuruStat(wTahfizh, "Tahfizh", ratingT, noteT);
+            addGuruStat(wSD, "SD", ratingS, noteS);
+          } catch (e) {
+            console.error("Error parse JSON guru di baris", i);
+          }
+        }
+      }
+
+      // Render Penilaian Umum
+      const getAvg = (sum, count) => count > 0 ? (sum / count).toFixed(2) : "0.00";
+      let statsUmum = {
+        q1: getAvg(sumsUmum.q1, countsUmum.q1),
+        q2: getAvg(sumsUmum.q2, countsUmum.q2),
+        q3: getAvg(sumsUmum.q3, countsUmum.q3),
+        q4: getAvg(sumsUmum.q4, countsUmum.q4),
+        q5: getAvg(sumsUmum.q5, countsUmum.q5)
+      };
+
+      const createUmumCard = (title, val) => `
+        <div class="bg-brand-primarySoft/70 p-4 rounded-xl border border-teal-200/80 shadow-sm flex items-center justify-between gap-3">
+          <span class="font-bold text-slate-700 text-xs sm:text-sm leading-snug">${title}</span>
+          <div class="bg-brand-primary text-white font-extrabold text-base sm:text-lg px-3.5 py-2 rounded-xl shadow-sm flex-shrink-0">
+            ${val} <span class="text-[11px] font-normal opacity-80">/ 4</span>
+          </div>
+        </div>
+      `;
+      tUmum.innerHTML += createUmumCard("1. Perkembangan Belajar & Tahfizh", statsUmum.q1);
+      tUmum.innerHTML += createUmumCard("2. Komunikasi & Pelayanan Sekolah", statsUmum.q2);
+      tUmum.innerHTML += createUmumCard("3. Kenyamanan, Keamanan & Kebersihan", statsUmum.q3);
+      tUmum.innerHTML += createUmumCard("4. Kepuasan Pendidikan di Sekolah", statsUmum.q4);
+      tUmum.innerHTML += createUmumCard("5. Kesediaan Merekomendasikan Sekolah", statsUmum.q5);
+
+      // Sort & Render Ranking Guru
+      let sortedGuru = Array.from(guruMap.entries()).sort((a, b) => {
+        if (b[1].r5 !== a[1].r5) return b[1].r5 - a[1].r5;
+        return (b[1].sum / b[1].total) - (a[1].sum / a[1].total);
+      });
+
+      if (sortedGuru.length === 0) {
+        tGuru.innerHTML += '<p class="text-slate-400 italic col-span-2 text-center py-8 text-sm">Belum ada data penilaian guru.</p>';
+      } else {
+        sortedGuru.forEach(([nama, stat], index) => {
+          let avg = (stat.sum / stat.total).toFixed(1);
+          let notesHtml = stat.notes.map(n => `
+            <li class="text-xs sm:text-sm text-slate-700 bg-white p-2.5 rounded-lg border border-slate-200/80 shadow-sm">
+              <i class="fa-regular fa-comment-dots text-brand-primary mr-1.5"></i>${n}
+            </li>
+          `).join('');
+          if (notesHtml) {
+            notesHtml = `<ul class="mt-3 bg-slate-50 p-2.5 rounded-xl max-h-44 overflow-y-auto custom-scroll border border-slate-100 space-y-2">${notesHtml}</ul>`;
+          } else {
+            notesHtml = `<p class="text-xs text-slate-400 mt-2 italic bg-slate-50 p-2 rounded-lg">Tidak ada catatan spesifik.</p>`;
+          }
+
+          let badgeColor = index === 0 ? "bg-amber-100 text-amber-700 border-amber-300" :
+                           index === 1 ? "bg-slate-200 text-slate-700 border-slate-300" :
+                           index === 2 ? "bg-orange-100 text-orange-700 border-orange-300" :
+                                         "bg-teal-50 text-teal-700 border-teal-200";
+          let rankIcon = index === 0 ? "🏆" : (index === 1 ? "🥈" : (index === 2 ? "🥉" : `${index + 1}.`));
+
+          let card = `
+            <div class="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200 shadow-soft relative">
+              <div class="absolute top-4 right-4 text-center">
+                <span class="text-xl sm:text-2xl font-extrabold text-brand-primary flex items-center gap-1">
+                  <i class="fa-solid fa-star text-amber-400 text-sm"></i> ${avg}
+                </span>
+              </div>
+              <div class="flex items-center gap-3 mb-3 pr-16">
+                <div class="w-10 h-10 flex-shrink-0 flex items-center justify-center rounded-full text-base font-bold border ${badgeColor}">${rankIcon}</div>
+                <div>
+                  <h4 class="font-bold text-slate-800 text-sm sm:text-base leading-tight mb-1">${nama}</h4>
+                  <span class="px-2 py-0.5 bg-brand-primarySoft text-brand-primaryDark text-[11px] rounded-full font-bold">Guru ${stat.role}</span>
+                </div>
+              </div>
+              <div class="grid grid-cols-4 gap-1 text-[11px] sm:text-xs text-center font-semibold text-slate-600 mb-2 mt-3 bg-slate-100 p-2 rounded-xl">
+                <div>⭐ 5<br><span class="text-brand-primary text-sm font-bold">${stat.r5}</span></div>
+                <div>⭐ 4<br><span class="text-brand-primary text-sm font-bold">${stat.r4}</span></div>
+                <div>⭐ 3<br><span class="text-brand-primary text-sm font-bold">${stat.r3}</span></div>
+                <div>Total<br><span class="text-slate-800 text-sm font-bold">${stat.total}</span></div>
+              </div>
+              ${notesHtml}
+            </div>
+          `;
+          tGuru.innerHTML += card;
+        });
+      }
+
+      // Empty states
+      const emptyState = '<p class="text-slate-400 italic col-span-2 text-center py-8 text-sm">Belum ada data</p>';
+      if (tNyaman.querySelectorAll('div').length === 0) tNyaman.innerHTML += emptyState;
+      if (tSuka.querySelectorAll('div').length === 0) tSuka.innerHTML += emptyState;
+      if (tPerbaiki.querySelectorAll('div').length === 0) tPerbaiki.innerHTML += emptyState;
+      if (tKecewa.querySelectorAll('div').length === 0) tKecewa.innerHTML += emptyState;
+      if (tSaran.querySelectorAll('div').length === 0) tSaran.innerHTML += emptyState;
+
+      buildWaReport(waLaporan, statsUmum, totalResp);
+    }
+
+    function buildWaReport(waLaporan, statsUmum, totalResp) {
+      let text = `LAPORAN EVALUASI & FEEDBACK SEKOLAH\n`;
+      text += `Yayasan Huda Wan Nurul Qur'ani Seruway\n`;
+      text += `Tanggal Unduh: ${new Date().toLocaleString('id-ID')}\n`;
+      text += `Total Responden: ${totalResp} Abi/Umi\n\n`;
+
+      text += `A. KESIMPULAN PENILAIAN UMUM\n`;
+      text += `(Skala Kepuasan Maksimal: 4.00)\n`;
+      text += `1. Perkembangan Belajar & Tahfizh: ${statsUmum.q1}\n`;
+      text += `2. Komunikasi & Pelayanan: ${statsUmum.q2}\n`;
+      text += `3. Kenyamanan, Keamanan & Kebersihan: ${statsUmum.q3}\n`;
+      text += `4. Kepuasan Pendidikan Sekolah: ${statsUmum.q4}\n`;
+      text += `5. Rekomendasi ke Orang Lain: ${statsUmum.q5}\n\n`;
+
+      text += `B. REKAPITULASI SUARA ABI/UMI\n\n`;
+
+      const appendSection = (title, dataArr) => {
+        text += `${title}\n`;
+        if (dataArr.length === 0) text += `- Nihil\n`;
+        dataArr.forEach((item, idx) => { text += `${idx + 1}. ${item}\n`; });
+        text += `\n`;
+      };
+
+      appendSection("1. HAL YANG PALING NYAMAN MENYEKOLAHKAN ANAK DI SINI", waLaporan.nyaman);
+      appendSection("2. HAL YANG DISUKAI DARI SEKOLAH", waLaporan.suka);
+      appendSection("3. HAL YANG PERLU DIPERBAIKI", waLaporan.perbaiki);
+      appendSection("4. HAL YANG MENGECEWAKAN", waLaporan.kecewa);
+      appendSection("5. SARAN DAN MASUKAN", waLaporan.saran);
+
+      text += `Demikian laporan evaluasi ini dibuat untuk menjadi bahan evaluasi dan tindak lanjut bersama. Jazakumullahu khairan.`;
+      window.currentWaReportText = text;
+    }
+
+    async function copyLaporanWA() {
+      if (!window.currentWaReportText) {
+        showToast('error', "Data laporan belum siap. Silakan tunggu sebentar.");
+        return;
+      }
+
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          await navigator.clipboard.writeText(window.currentWaReportText);
+          showToast('success', "Laporan WA berhasil disalin!");
+        } else {
+          const textArea = document.createElement("textarea");
+          textArea.value = window.currentWaReportText;
+          document.body.appendChild(textArea);
+          textArea.select();
+          document.execCommand('copy');
+          document.body.removeChild(textArea);
+          showToast('success', "Laporan WA berhasil disalin!");
+        }
+      } catch (err) {
+        console.error(err);
+        showToast('error', "Gagal menyalin otomatis. Coba gunakan browser lain.");
+      }
+    }
+
+    function createCard(text, date, colorClass, iconClass) {
+      return `
+        <div class="bg-slate-50 p-4 rounded-xl border border-slate-200/80 shadow-sm flex items-start gap-3">
+          <div class="mt-0.5 flex-shrink-0"><i class="fa-solid ${iconClass} ${colorClass} text-lg"></i></div>
+          <div class="min-w-0 flex-1">
+            <p class="text-slate-800 text-xs sm:text-sm leading-relaxed break-words">"${text}"</p>
+            <p class="text-[11px] text-slate-400 mt-2"><i class="fa-regular fa-clock mr-1"></i>${date}</p>
+          </div>
+        </div>
+      `;
+    }
+
+    function switchTab(tabId) {
+      document.querySelectorAll('.tab-content').forEach(el => {
+        el.classList.add('hidden');
+        el.classList.remove('block');
+      });
+      document.querySelectorAll('.dash-tab').forEach(el => {
+        el.classList.remove('active', 'text-brand-primary', 'border-b-2', 'border-brand-primary');
+        el.classList.add('text-slate-500');
+      });
+
+      const target = document.getElementById(tabId);
+      if (target) {
+        target.classList.remove('hidden');
+        if (tabId === 'tab-umum') target.classList.add('block');
+      }
+
+      const activeBtn = document.getElementById(`btn-${tabId}`);
+      if (activeBtn) {
+        activeBtn.classList.remove('text-slate-500');
+        activeBtn.classList.add('active', 'text-brand-primary', 'border-b-2', 'border-brand-primary');
+      }
+    }
+  </script>
+</body>
+</html>
